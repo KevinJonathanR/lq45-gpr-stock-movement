@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>LQ45 Lab — Simulasi prediksi pergerakan saham</title>
+  <meta name="description" content="Bandingkan hasil uji dua model LSTM untuk 20 saham LQ45, dengan dan tanpa indeks risiko geopolitik&nbsp;(GPR).">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="sample.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="beranda">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.11-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .97-.31 3.19 1.19a11.04 11.04 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.07.74.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.06.78 2.14v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6H7m11 0v11"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6.5 15l5-5 3 3 7-7M17 6h4.5v4.5"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 19a1.35 1.35 0 0 0 1.2 2h13.6a1.35 1.35 0 0 0 1.2-2l-6-9V3M7 14h10"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17m0-12h5v12M8 7h3m-3 4h3m-3 4h3"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-5m1-5h-5a2.5 2.5 0 0 0 0 5h5z"/></symbol>
+    <symbol id="case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M2 12q10 4 20 0m-10 1v3"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap topbar">
+      <a class="logo" href="#beranda"><img src="assets/mark.svg" width="34" height="34" alt="">LQ45<span>Lab</span></a>
+      <button class="menu" type="button" aria-expanded="false" aria-label="Menu navigasi" aria-controls="navigation"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <nav id="navigation" aria-label="Navigasi utama">
+        <a href="#beranda" aria-current="location">Beranda</a>
+        <a href="#simulasi">Simulasi</a>
+        <a href="#metodologi">Metodologi</a>
+      </nav>
+      <a class="github" href="https://github.com/KevinJonathanR/lq45-gpr-stock-movement" target="_blank" rel="noopener">
+        <svg><use href="#github"/></svg> GitHub <svg><use href="#external"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="wrap hero">
+        <div class="copy">
+          <p class="badge"><svg><use href="#flask"/></svg>Prototipe penelitian</p>
+          <h1>Prediksi pergerakan<br>saham <span>LQ45</span></h1>
+          <p class="lead">Bandingkan prediksi historis dua model LSTM untuk 20 saham LQ45, dengan dan tanpa indeks risiko geopolitik&nbsp;(GPR).</p>
+          <div class="actions">
+            <a class="button" href="#simulasi">Coba simulasi <svg><use href="#arrow"/></svg></a>
+            <a class="button secondary" href="#metodologi"><svg><use href="#book"/></svg> Metodologi</a>
+          </div>
+        </div>
+        <div class="illustration" aria-hidden="true">
+          <img src="assets/globe.svg" alt="" width="620" height="500">
+          <img class="land" src="assets/land.png" alt="" width="848" height="848">
+          <img class="candles" src="assets/market.svg" alt="" width="620" height="500">
+          <span class="tag risk"><svg><use href="#globe"/></svg>Risiko geopolitik</span>
+          <span class="tag technical"><svg><use href="#chart"/></svg>Indikator teknikal</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="simulasi" aria-labelledby="sim-title" class="wrap simulator">
+      <div class="panel-heading">
+        <h2 id="sim-title"><svg><use href="#tune"/></svg>Simulasi prediksi</h2>
+        <span class="date"><svg><use href="#clock"/></svg>Data historis <span>·</span> 30 Des 2024</span>
+      </div>
+      <form id="compare-form">
+        <label class="stock">Pilih saham
+          <span class="field">
+            <svg><use href="#building"/></svg>
+            <span id="selection" aria-hidden="true"></span>
+            <select id="ticker" required></select>
+            <svg><use href="#chevron"/></svg>
+          </span>
+        </label>
+        <fieldset>
+          <legend>Posisi awal</legend>
+          <div class="choice">
+            <label><input type="radio" name="position" value="cash" checked><span><svg><use href="#wallet"/></svg>Kas</span></label>
+            <label><input type="radio" name="position" value="stock"><span><svg><use href="#case"/></svg>Punya saham</span></label>
+          </div>
+        </fieldset>
+        <button class="button" type="submit"><svg><use href="#compare"/></svg>Bandingkan model</button>
+      </form>
+      <noscript>Aktifkan JavaScript untuk menjalankan simulasi.</noscript>
+      <p class="note"><svg><use href="#info"/></svg>Simulasi menggunakan hasil uji penelitian. Prediksi untuk data terbaru masih dalam pengembangan.</p>
+      <div id="results" hidden tabindex="-1" aria-labelledby="result-title" role="region">
+        <h3 id="result-title"></h3>
+        <p class="dates">Penutupan 27 Des 2024 · Observasi dan rilis GPR 23 Des 2024</p>
+        <div class="models">
+          <article>
+            <h4>LSTM Teknikal</h4>
+            <p>22 indikator teknikal</p>
+            <dl><dt>Prediksi</dt><dd class="prediction"></dd><dt>Aksi simulasi</dt><dd class="action"></dd></dl>
+          </article>
+          <article>
+            <h4>LSTM Teknikal + GPR</h4>
+            <p>22 indikator teknikal dan 3 indeks GPR</p>
+            <dl><dt>Prediksi</dt><dd class="prediction"></dd><dt>Aksi simulasi</dt><dd class="action"></dd></dl>
+          </article>
+        </div>
+        <p id="actual"></p>
+        <p class="note">Posisi awal hanya memengaruhi aksi simulasi saat pasar dibuka. Simulasi ini bukan rekomendasi investasi.</p>
+      </div>
+    </section>
+
+    <section id="metodologi" class="wrap method" aria-labelledby="method-title">
+      <h2 id="method-title">Bagaimana simulasi ini bekerja?</h2>
+      <div class="steps">
+        <article>
+          <svg><use href="#layers"/></svg>
+          <h3>Dua skenario fitur</h3>
+          <p>Model pertama menggunakan indikator dari harga dan volume perdagangan. Model kedua juga menggunakan indeks GPR agregat serta dua subindeks yang membedakan ancaman dari peristiwa geopolitik.</p>
+        </article>
+        <article>
+          <svg><use href="#chart"/></svg>
+          <h3>Tiga kelas pergerakan</h3>
+          <p>Kedua model LSTM memprediksi pergerakan hari bursa berikutnya. Batas antara turun (<i>Down</i>), relatif stabil (<i>Flat</i>), dan naik (<i>Up</i>) mengikuti volatilitas saham selama 20 hari perdagangan terakhir.</p>
+        </article>
+        <article>
+          <svg><use href="#wallet"/></svg>
+          <h3>Aksi sesuai posisi</h3>
+          <p>Jika posisi awal berupa kas, simulasi hanya membeli saat prediksi <i>Up</i>. Jika sudah memiliki saham, simulasi hanya menjual saat prediksi <i>Down</i>. Pada kondisi lainnya, posisi awal dipertahankan.</p>
+        </article>
+      </div>
+      <details>
+        <summary>Data dan batasan penelitian<svg><use href="#chevron"/></svg></summary>
+        <p>Penelitian mencakup 20 saham yang tetap masuk indeks LQ45 sepanjang 2015–2024. Model <i>Long Short-Term Memory</i> (LSTM) dilatih dengan data 2015–2022 dan diuji pada 2023–2024. Data saham berasal dari Yahoo Finance dengan rekonsiliasi dari FT Markets, sedangkan indeks GPR berasal dari arsip Caldara dan Iacoviello.</p>
+        <p>Simulasi ini menampilkan satu hari terakhir dari periode uji. Hasil satu hari tidak cukup untuk menilai keunggulan model. Selama periode uji, peningkatan skor klasifikasi tidak selalu diikuti peningkatan imbal hasil bersih setelah biaya transaksi.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><strong>LQ45 Lab</strong><span>Kevin Jonathan Rotty · Sains Data, Universitas Telkom</span><a href="#beranda">Ke atas <svg><use href="#arrow"/></svg></a></div>
+  </footer>
+</body>
+</html>

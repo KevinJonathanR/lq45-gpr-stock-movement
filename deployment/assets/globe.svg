@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" fill="none">
+  <defs>
+    <radialGradient id="surface" cx=".35" cy=".25" r=".78">
+      <stop stop-color="#ffffff"/><stop offset=".72" stop-color="#e1faf3"/><stop offset="1" stop-color="#94dec9"/>
+    </radialGradient>
+    <clipPath id="edge"><circle cx="315" cy="251" r="212"/></clipPath>
+  </defs>
+  <ellipse cx="315" cy="251" rx="302" ry="99" transform="rotate(-22 315 251)" stroke="#58b8a2" stroke-dasharray="4 5" opacity=".65"/>
+  <circle cx="315" cy="251" r="212" fill="url(#surface)" stroke="#a0e9d5"/>
+  <g stroke="#42bca0" stroke-width=".85" opacity=".25" clip-path="url(#edge)">
+    <ellipse cx="315" cy="251" rx="161" ry="212"/>
+    <ellipse cx="315" cy="251" rx="83" ry="212"/>
+    <path d="M315 39v424M103 251q212 89 424 0M112 185q203 68 406 0M139 132q176 40 352 0M174 89q141 20 282 0M112 313q203 94 406 0M139 369q176 82 352 0M174 410q141 61 282 0"/>
+  </g>
+  <!-- The dotted land layer is positioned separately in HTML for file:// compatibility. -->
+</svg>
